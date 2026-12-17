@@ -112,7 +112,7 @@ def solve(d):
         st.info("AI answer (not calculated or verified by the app)")
         st.write(str(d.get("answer") or "Please give more detail."))
 
-st.title("Quantix: Intent to Circuit")
+st.title("Quantum Copilot: Intent to Circuit")
 text = st.text_area("Describe your problem in plain English", height=200)
 if st.button("Get answer") and text.strip():
     try:
