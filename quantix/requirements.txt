@@ -1,0 +1,9 @@
+qiskit
+qiskit-aer
+streamlit
+pydantic
+numpy
+networkx
+requests
+fastapi
+uvicorn

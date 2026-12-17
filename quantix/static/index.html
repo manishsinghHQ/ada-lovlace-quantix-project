@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quantix</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui,sans-serif;max-width:760px;margin:auto;padding:16px}
+input,textarea,button{font:inherit;width:100%;box-sizing:border-box;margin:6px 0 14px;padding:10px;border-radius:8px;border:1px solid #8888}
+button{background:#4a3fd1;color:#fff;border:0;cursor:pointer}button:disabled{opacity:.5}pre{overflow-x:auto;white-space:pre}</style>
+<h1>Quantix</h1>
+<label>Access key<input id="key" type="password"></label>
+<label>Describe your problem<textarea id="text" rows="4">PC1 links to PC2 and PC3. PC2 and PC3 both link to PC4. Stop PC1 reaching PC4.</textarea></label>
+<button id="read">1. Understand</button>
+<div id="step" hidden><label>2. Check and correct<textarea id="draft" rows="10"></textarea></label><button id="solve">3. Confirm and solve</button></div>
+<pre id="out" role="status"></pre>
+<script>
+const $=id=>document.getElementById(id);
+async function call(path,body,button){button.disabled=true;$('out').textContent='Working…';
+ try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Key':$('key').value},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw Error(typeof d.detail=='string'?d.detail:'Invalid request.');$('out').textContent='';return d}
+ catch(e){$('out').textContent=e.message}finally{button.disabled=false}}
+$('text').oninput=()=>$('step').hidden=true;
+$('read').onclick=async()=>{$('step').hidden=true;const d=await call('/understand',{text:$('text').value},$('read'));if(d){$('draft').value=JSON.stringify(d,null,2);$('step').hidden=false}};
+$('solve').onclick=async()=>{let body;try{body=JSON.parse($('draft').value)}catch(e){$('out').textContent='The details are not valid JSON.';return}
+ const d=await call('/solve',body,$('solve'));if(d)$('out').textContent=d.text};
+</script>
